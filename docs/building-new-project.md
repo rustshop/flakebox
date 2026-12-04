@@ -74,7 +74,7 @@ index c7a9a1c..615d404 100644
  
    inputs = {
 -    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
-+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.05";
++    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.11";
 +
 +    flakebox = {
 +      url = "github:rustshop/flakebox";
@@ -148,7 +148,7 @@ index 615d404..860927a 100644
 +        pkgs = nixpkgs.legacyPackages.${system};
 +        flakeboxLib = flakebox.lib.mkLib pkgs { };
 +      in
-+      {
++      nixpkgs.lib.optionalAttrs (builtins.elem system nixpkgs.lib.systems.flakeExposed) {
 +        devShells = flakeboxLib.mkShells {
 +          packages = [ ];
 +        };
@@ -167,7 +167,7 @@ Since that's a bit handful, let me paste the whole content:
   description = "A very basic flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.11";
 
     flakebox = {
       url = "github:rustshop/flakebox";
@@ -183,7 +183,7 @@ Since that's a bit handful, let me paste the whole content:
         pkgs = nixpkgs.legacyPackages.${system};
         flakeboxLib = flakebox.lib.mkLib pkgs { };
       in
-      {
+      nixpkgs.lib.optionalAttrs (builtins.elem system nixpkgs.lib.systems.flakeExposed) {
         devShells = flakeboxLib.mkShells {
           packages = [ ];
         };
@@ -191,9 +191,10 @@ Since that's a bit handful, let me paste the whole content:
 }
 ```
 
-I've added a `eachDefaultSystem` from `flake-utils`. This is
-a common pattern taking care of implementing all outputs from
-our Flake on all system architectures.
+`flake-utils.lib.eachDefaultSystem` iterates over its default systems. The
+`optionalAttrs` guard keeps outputs only for systems listed in
+`nixpkgs.lib.systems.flakeExposed` for that Nixpkgs input. Nixpkgs 26.11 drops Intel Mac
+support, so this flake has no `x86_64-darwin` outputs with that release.
 
 But the most important part is initializing `flakeboxLib`,
 and then using it to create a new `default` `devShell`.
@@ -203,7 +204,7 @@ Verify the Nix code is still OK:
 ```
 > nix run nixpkgs#nix flake check
 warning: Git tree '/home/dpc/tmp/flakebox-tutorial' is dirty
-warning: The check omitted these incompatible systems: aarch64-darwin, aarch64-linux, x86_64-darwin
+warning: The check omitted these incompatible systems: aarch64-darwin, aarch64-linux
 Use '--all-systems' to check all.
 ```
 
@@ -347,7 +348,7 @@ index cb41316..08c8f65 100644
 +            flakebox-tutorial = craneLib.buildPackage { };
 +          });
        in
-       {
+       nixpkgs.lib.optionalAttrs (builtins.elem system nixpkgs.lib.systems.flakeExposed) {
 +        inherit legacyPackages;
 +        packages.default = legacyPackages.flakebox-tutorial;
          devShells = flakeboxLib.mkShells {
@@ -556,7 +557,6 @@ By default `dev`, `ci`, and `release` profiles are available, and `default`, `st
 * `x86_64-android`
 * `i686-android`
 * `aarch64-darwin`
-* `x86_64-darwin`
 * `aarch64-linux`
 
 Please be aware that some of these toolchains will take a very long time to actually compile.
@@ -705,7 +705,7 @@ index a65ba7a..f4c64d7 100644
 --- a/flake.nix
 +++ b/flake.nix
 @@ -5,7 +5,7 @@
-     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
  
      flakebox = {
 -      url = "github:rustshop/flakebox";
