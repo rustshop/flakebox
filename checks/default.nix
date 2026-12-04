@@ -29,6 +29,15 @@ onlyDrvs (
       valeModule = callPackage ./vale-module.nix { inherit mkLib; };
       gitHooks = callPackage ./git-hooks.nix { inherit mkLib; };
     }
+    //
+      lib.optionalAttrs
+        (lib.elem pkgs.stdenv.hostPlatform.config [
+          "x86_64-unknown-linux-gnu"
+          "aarch64-unknown-linux-gnu"
+        ])
+        {
+          baldLinker = callPackage ./bald-linker.nix { inherit mkLib; };
+        }
     // lib.optionalAttrs (pkgs.stdenv.buildPlatform.system == "x86_64-linux") {
       crossLinkerCompression = callPackage ./cross-linker-compression.nix { };
       linkerCompatibility = callPackage ./linker-compatibility.nix { inherit mkLib; };

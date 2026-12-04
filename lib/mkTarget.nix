@@ -42,6 +42,14 @@ else
   }:
   let
 
+    bald = pkgs.callPackage ./pkgs/bald-elf.nix { };
+    bald-wrapped = pkgs.wrapBintoolsWith {
+      bintools = bald;
+      extraBuildCommands = ''
+        wrap bald-elf "${nixpkgs}/pkgs/build-support/bintools-wrapper/ld-wrapper.sh" ${bald}/bin/bald-elf
+      '';
+    };
+
     wild-wrapped =
       let
         bintools-wrapper = "${nixpkgs}/pkgs/build-support/bintools-wrapper";
@@ -89,6 +97,22 @@ else
 
       (
         if
+          config.linker.bald.enable
+          && isNativeTarget
+          && pkgs.stdenv.hostPlatform.config == target
+          && lib.elem target [
+            "x86_64-unknown-linux-gnu"
+            "aarch64-unknown-linux-gnu"
+          ]
+        then
+          {
+            "CARGO_TARGET_${target_underscores_upper}_RUSTFLAGS" =
+              "-C link-arg=--ld-path=${bald-wrapped}/bin/bald-elf "
+              # Keep this prototype to full links without Bald's relink cache.
+              + "-C link-arg=-Wl,--no-incremental,--cache=0,--compress-debug-sections=zstd "
+              + extraRustFlags;
+          }
+        else if
           pkgs.stdenv.hostPlatform.isLinux && config.linker.wild.enable && canUseWild && pkgs ? useWildLinker
         then
           {
