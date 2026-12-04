@@ -138,18 +138,11 @@ lib.makeScope pkgs.newScope (
     craneMultiBuild = callPackage ./craneMultiBuild.nix { };
     universalLlvmConfig = callPackage ./universalLlvmConfig.nix { };
 
-    defaultClang =
-      if pkgs.stdenv.hostPlatform.isDarwin then pkgs.llvmPackages.clang else pkgs.llvmPackages_18.clang;
-    defaultLibClang =
-      if pkgs.stdenv.hostPlatform.isDarwin then
-        pkgs.llvmPackages.libclang.lib
-      else
-        pkgs.llvmPackages_18.libclang.lib;
-    defaultClangUnwrapped =
-      if pkgs.stdenv.hostPlatform.isDarwin then
-        pkgs.llvmPackages.clang-unwrapped
-      else
-        pkgs.llvmPackages_18.clang-unwrapped;
+    # Use Nixpkgs' matching Clang and libclang; Clang 18 cannot compile
+    # against the GCC 16 C++ headers in Nixpkgs 26.11.
+    defaultClang = pkgs.llvmPackages.clang;
+    defaultLibClang = pkgs.llvmPackages.libclang.lib;
+    defaultClangUnwrapped = pkgs.llvmPackages.clang-unwrapped;
     defaultStdenv =
       p: if pkgs.stdenv.hostPlatform.isDarwin then pkgs.llvmPackages.stdenv else pkgs.stdenv;
 

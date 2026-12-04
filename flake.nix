@@ -2,14 +2,14 @@
   description = "Toolkit for building Nix Flake development environments for Rust projects";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     systems.url = "github:nix-systems/default";
     flake-utils.url = "github:numtide/flake-utils";
     flake-utils.inputs.systems.follows = "systems";
 
     crane = {
-      url = "github:ipetkov/crane/v0.23.3";
+      url = "github:ipetkov/crane/v0.24.0";
     };
 
     fenix = {
@@ -127,7 +127,7 @@
             github.ci = {
               enable = true;
               cachixRepo = "rustshop";
-              # nixos-26.05 is intentionally ahead of flake-checker's supported branch list.
+              # nixos-26.11 is intentionally ahead of flake-checker's supported branch list.
               flakeSelfCheck.checkSupported = false;
             };
             just.importPaths = [
@@ -189,7 +189,7 @@
             docs = flakeboxLib.docs;
           };
       in
-      {
+      nixpkgs.lib.optionalAttrs (builtins.elem system nixpkgs.lib.systems.flakeExposed) {
         inherit checks;
 
         packages = {

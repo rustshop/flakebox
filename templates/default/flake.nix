@@ -2,7 +2,7 @@
   description = "Flakebox Project template";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-utils.url = "github:numtide/flake-utils";
     flakebox = {
       url = "github:rustshop/flakebox";
@@ -57,7 +57,7 @@
           }
         );
       in
-      {
+      nixpkgs.lib.optionalAttrs (builtins.elem system nixpkgs.lib.systems.flakeExposed) {
         packages.default = multiBuild.${projectName};
 
         legacyPackages = multiBuild;
