@@ -194,6 +194,12 @@
 
         packages = {
           cargo-crap = pkgs.cargo-crap;
+          cargo-gamma = pkgs.callPackage ./lib/pkgs/cargo-gamma.nix {
+            # cargo-gamma needs Rust 1.97 even when a consumer follows older nixpkgs.
+            rustPlatform = pkgs.makeRustPlatform {
+              inherit (fenix.packages.${system}.stable) cargo rustc;
+            };
+          };
           bootstrap = pkgs.writeShellScriptBin "flakebox-bootstrap" "exec ${pkgs.bash}/bin/bash ${./bin/bootstrap.sh} ${./bin/bootstrap.flake.nix} \"$@\"";
           root = flakeboxLib.root;
           default = flakeboxLib.flakeboxBin;
