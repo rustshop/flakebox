@@ -1,4 +1,9 @@
-{ pkgs, mergeArgs, ... }:
+{
+  pkgs,
+  mergeArgs,
+  withCargoProfileEnv,
+  ...
+}:
 let
   lib = pkgs.lib;
 in
@@ -42,7 +47,7 @@ craneLib.overrideScope (
             pname = "${argsWithBuildTarget.pname}-${mergedArgs.CARGO_PROFILE}";
           });
       in
-      prev.mkCargoDerivation argsWithBuildProfile;
+      prev.mkCargoDerivation (withCargoProfileEnv argsWithBuildProfile);
 
     # functions that don't lower to `mkCargoDerivation` or lower too late it requires `args.src`
     buildDepsOnly =

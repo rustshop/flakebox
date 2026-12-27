@@ -24,6 +24,7 @@ onlyDrvs (
       mergeArgsTests = callPackage ./mergeArgs-tests.nix { };
       craneMultiBuildTests = callPackage ./crane-multi-build-tests.nix { };
       cargoCrapModule = callPackage ./cargo-crap-module.nix { inherit mkLib; };
+      cargoTrimPaths = callPackage ./cargo-trim-paths.nix { inherit mkLib; };
       astGrepModule = callPackage ./ast-grep-module.nix { inherit mkLib; };
       astGrepRules = callPackage ./ast-grep-rules.nix { };
       valeModule = callPackage ./vale-module.nix { inherit mkLib; };

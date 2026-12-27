@@ -8,6 +8,7 @@
   mkStdTargets,
   lib,
   mergeArgs,
+  withCargoProfileEnv,
 }:
 let
   rustfmt = config.toolchain.rustfmt;
@@ -126,4 +127,4 @@ let
     '';
   };
 in
-mkShell (mergeArgs (mergeArgs toolchain.commonArgs toolchain.shellArgs) args)
+mkShell (withCargoProfileEnv (mergeArgs (mergeArgs toolchain.commonArgs toolchain.shellArgs) args))

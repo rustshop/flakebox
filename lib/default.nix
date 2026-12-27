@@ -63,6 +63,15 @@ lib.makeScope pkgs.newScope (
 
     config = finalConfig;
 
+    withCargoProfileEnv =
+      args:
+      lib.optionalAttrs (
+        finalConfig.cargo.trimPaths.enable
+        && !(args ? CARGO_PROFILE_RELEASE_TRIM_PATHS)
+        && !((args.env or { }) ? CARGO_PROFILE_RELEASE_TRIM_PATHS)
+      ) { CARGO_PROFILE_RELEASE_TRIM_PATHS = "object"; }
+      // args;
+
     docs = pkgs.stdenv.mkDerivation {
       name = "docs";
       src = lib.sources.cleanSourceWith {
