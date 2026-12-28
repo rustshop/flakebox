@@ -38,15 +38,15 @@
       overlays.default = final: prev: {
         cargo-crap = final.callPackage ./lib/pkgs/cargo-crap.nix { };
 
-        # Keep the downstream pager policy until nextest supports it upstream.
+        # Keep the agent-aware pager policy until nextest supports it upstream.
         # https://github.com/nextest-rs/nextest/issues/3795
         cargo-nextest = prev.cargo-nextest.overrideAttrs {
           version = "0.9.151";
           src = prev.fetchFromGitHub {
             owner = "dpc";
             repo = "nextest";
-            rev = "534b5e18759e33908320b46f1ed3f9cf40acb42c";
-            hash = "sha256-FJnQLyJaZz8pucjcnRweSggtv4k/DSXQzd+7aFPr90M=";
+            rev = "c71577bc10aa57c723548c971861b8b3235efa30";
+            hash = "sha256-5rJ/FnDSlCgZbjbh8N44Dz8jllUh7g39v9k/n0kLyEo=";
           };
           # Pin dependencies too: consumers can follow an older nixpkgs.
           cargoHash = "sha256-g9nr7TM7VSXnfewSJ6LGTeLmsgKwey/TcWE/hQOHSIA=";
