@@ -38,19 +38,28 @@
       overlays.default = final: prev: {
         cargo-crap = final.callPackage ./lib/pkgs/cargo-crap.nix { };
 
-        # Keep the agent-aware pager policy until nextest supports it upstream.
-        # https://github.com/nextest-rs/nextest/issues/3795
-        cargo-nextest = prev.cargo-nextest.overrideAttrs {
-          version = "0.9.151";
-          src = prev.fetchFromGitHub {
-            owner = "dpc";
-            repo = "nextest";
-            rev = "c71577bc10aa57c723548c971861b8b3235efa30";
-            hash = "sha256-5rJ/FnDSlCgZbjbh8N44Dz8jllUh7g39v9k/n0kLyEo=";
-          };
-          # Pin dependencies too: consumers can follow an older nixpkgs.
-          cargoHash = "sha256-g9nr7TM7VSXnfewSJ6LGTeLmsgKwey/TcWE/hQOHSIA=";
-        };
+        # Use upstream's agent-aware pager before the change reaches a release.
+        # https://github.com/nextest-rs/nextest/pull/3798
+        cargo-nextest = prev.cargo-nextest.overrideAttrs (
+          old:
+          {
+            version = "0.9.154-unstable-2026-12-29";
+            src = prev.fetchFromGitHub {
+              owner = "nextest-rs";
+              repo = "nextest";
+              rev = "a2516eecead2a5c580a833bc06d6029bf999cbfe";
+              hash = "sha256-XPrFHbtgmcJzEybVVZnTQ4b5RGHCjIICh+A6VU7rmRY=";
+            };
+            # Pin dependencies too: consumers can follow an older nixpkgs.
+            cargoHash = "sha256-6SsGH3H5x7r0jXW4oLL+CJ7kTb3rJ+xE5eP4tLprctY=";
+          }
+          // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+            # The nixpkgs dtrace patch no longer applies. At this revision,
+            # default-no-update only enables USDT, which nixpkgs disables on macOS.
+            patches = builtins.filter (patch: baseNameOf patch != "no-dtrace-macos.patch") (old.patches or [ ]);
+            buildFeatures = [ ];
+          }
+        );
 
         wild-unwrapped =
           let
